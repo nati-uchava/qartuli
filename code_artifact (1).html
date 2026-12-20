@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ასო-ბგერების ვიქტორინა</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Georgian Font: Noto Sans Georgian -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans Georgian', 'Sylfaen', system-ui, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 45%, #fce7f3 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    /* 3D playful button effect */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      box-shadow: 0 7px 0 rgba(15, 23, 42, 0.14), 0 12px 20px rgba(15, 23, 42, 0.08);
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.03);
+      transform: translateY(-2px);
+      box-shadow: 0 9px 0 rgba(15, 23, 42, 0.14), 0 16px 24px rgba(15, 23, 42, 0.12);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.14);
+    }
+    .btn-3d:disabled {
+      cursor: default;
+    }
+
+    /* Animations */
+    .pop-in {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.9) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .shake {
+      animation: shakeX 0.45s ease-in-out;
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-8px); }
+      80% { transform: translateX(8px); }
+    }
+
+    .pulse-star {
+      animation: pulseStar 0.5s ease-in-out;
+    }
+    @keyframes pulseStar {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.35) rotate(10deg); }
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 lg:p-8 flex items-center justify-center">
+  <!-- Confetti Layer -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-4xl mx-auto flex flex-col gap-4 sm:gap-5">
+
+    <!-- Top Bar: Title, Progress, Stars, Sound -->
+    <header class="bg-white/85 backdrop-blur-md rounded-3xl p-4 sm:p-5 shadow-lg border-2 border-white flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-teal-300 to-cyan-500 flex items-center justify-center text-2xl sm:text-3xl shadow-md shrink-0">
+            🎯
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-800 leading-tight">
+              ასო-ბგერების ვიქტორინა
+            </h1>
+            <div class="flex flex-wrap gap-1 mt-1">
+              <span class="px-1.5 py-0.5 rounded-md bg-teal-100 text-teal-800 font-black text-xs">ა</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-black text-xs">ი</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-800 font-black text-xs">თ</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-purple-100 text-purple-800 font-black text-xs">ე</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-black text-xs">ძ</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-800 font-black text-xs">უ</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-800 font-black text-xs">ხ</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-black text-xs">ს</span>
+              <span class="px-1.5 py-0.5 rounded-md bg-pink-100 text-pink-800 font-black text-xs">ო</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score & Sound Controls -->
+        <div class="flex items-center gap-2.5">
+          <div id="star-counter-box" class="px-4 py-2 rounded-2xl bg-amber-100 border-2 border-amber-300 text-amber-900 font-black text-lg sm:text-xl flex items-center gap-1.5 shadow-sm">
+            <span id="star-icon">⭐</span>
+            <span id="score-text">0</span>
+          </div>
+          <button id="mute-btn" onclick="toggleMute()" title="ხმის ჩართვა/გამორთვა" class="btn-3d w-12 h-12 rounded-2xl bg-white border-2 border-slate-200 text-2xl flex items-center justify-center">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full flex items-center gap-3">
+        <span id="progress-label" class="text-sm font-extrabold text-slate-600 whitespace-nowrap">კითხვა 1 / 10</span>
+        <div class="flex-1 h-4 bg-slate-200/80 rounded-full overflow-hidden p-0.5">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-teal-400 via-sky-400 to-indigo-500 rounded-full transition-all duration-500" style="width: 10%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Start Screen -->
+    <main id="start-screen" class="pop-in bg-white/90 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-10 shadow-xl border-4 border-white text-center flex flex-col items-center gap-6">
+      <div class="text-6xl sm:text-7xl">🌟📚</div>
+      <div>
+        <h2 class="text-3xl sm:text-4xl font-black text-teal-800 mb-2">მზად ხარ თამაშისთვის?</h2>
+        <p class="text-base sm:text-xl font-bold text-slate-600 max-w-xl mx-auto">
+          გელოდება 10 სახალისო კითხვა ჩვენს 9 ასო-ბგერაზე. ყოველი სწორი პასუხი მოგიტანს ოქროს ვარსკვლავს!
+        </p>
+      </div>
+      <button onclick="startQuiz()" class="btn-3d px-10 py-4 sm:py-5 rounded-3xl bg-gradient-to-b from-teal-400 to-teal-600 text-white font-black text-2xl sm:text-3xl flex items-center gap-3">
+        <span>🚀</span> დავიწყოთ!
+      </button>
+    </main>
+
+    <!-- Quiz Screen -->
+    <main id="quiz-screen" class="hidden bg-white/90 backdrop-blur-md rounded-[2.5rem] p-5 sm:p-8 shadow-xl border-4 border-white flex flex-col gap-5 sm:gap-6">
+      <!-- Question Card -->
+      <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-3xl p-5 sm:p-7 text-center relative">
+        <div id="question-badge" class="inline-block px-4 py-1 rounded-full bg-white text-sky-700 font-black text-sm shadow-sm mb-3 border border-sky-100">
+          კითხვა #1
+        </div>
+        <h2 id="question-text" class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-800 leading-snug">
+          კითხვის ტექსტი
+        </h2>
+      </div>
+
+      <!-- Hint Area -->
+      <div id="hint-box" class="hidden rounded-2xl p-4 bg-amber-50 border-2 border-amber-200 text-amber-900 font-extrabold text-base sm:text-lg text-center">
+        💡 მინიშნება: <span id="hint-text"></span>
+      </div>
+
+      <!-- 4 Answer Buttons (2x2 Grid on Tablet/Smartboard) -->
+      <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+        <!-- Generated via JS -->
+      </div>
+
+      <!-- Feedback Message -->
+      <div id="feedback-box" class="hidden rounded-2xl p-4 text-center font-black text-lg sm:text-xl border-2">
+        <!-- Feedback text -->
+      </div>
+
+      <!-- Bottom Controls: Hint & Next -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button id="hint-btn" onclick="showHint()" class="btn-3d px-6 py-3 rounded-2xl bg-amber-100 text-amber-900 font-extrabold text-base sm:text-lg border-2 border-amber-200 flex items-center gap-2">
+          <span>💡</span> მინიშნება
+        </button>
+
+        <button id="next-btn" onclick="nextQuestion()" class="hidden btn-3d px-8 py-3.5 rounded-2xl bg-gradient-to-b from-indigo-400 to-indigo-600 text-white font-black text-lg sm:text-xl flex items-center gap-2 ml-auto">
+          <span>შემდეგი</span> ➡️
+        </button>
+      </div>
+    </main>
+
+    <!-- Victory / Final Screen -->
+    <main id="victory-screen" class="hidden pop-in bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-10 shadow-2xl border-4 border-amber-300 text-center flex flex-col items-center gap-5">
+      <div class="text-6xl sm:text-7xl">🏆🎉</div>
+      <h2 class="text-3xl sm:text-4xl font-black text-amber-900">ყოჩაღ! ვიქტორინა დასრულდა!</h2>
+      <div class="px-8 py-4 rounded-3xl bg-amber-100 border-2 border-amber-300">
+        <div class="text-sm font-extrabold text-amber-800 uppercase tracking-wider mb-1">შენი შედეგი</div>
+        <div id="final-score-text" class="text-4xl sm:text-5xl font-black text-amber-950">10 / 10 ⭐</div>
+      </div>
+      <p id="final-message" class="text-lg sm:text-xl font-bold text-slate-600 max-w-lg">
+        შესანიშნავი ნამუშევარია! შენ ყველა ასო-ბგერა ძალიან კარგად იცი.
+      </p>
+      <button onclick="startQuiz()" class="btn-3d px-9 py-4 rounded-3xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-black text-xl sm:text-2xl flex items-center gap-2">
+        <span>↺</span> თავიდან თამაში
+      </button>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. QUIZ DATA (10 QUESTIONS ON ა, ი, თ, ე, ძ, უ, ხ, ს, ო)
+    // =========================================================
+    const QUESTIONS = [
+      {
+        q: "რომელი სიტყვა იწყება ასო-ბგერა „ა“-თი?",
+        options: ["ავტობუსი", "თოვლი", "სახლი", "იალქანი"],
+        correct: 0,
+        hint: "მოუსმინე პირველ ბგერას — ა-ვ-ტ-ო-ბ-უ-ს-ი!"
+      },
+      {
+        q: "რომელია ხმოვანი ასო-ბგერა?",
+        options: ["თ", "უ", "ხ", "ს"],
+        correct: 1,
+        hint: "ხმოვანი ასო ადვილად „იმღერება“ — უუუ!"
+      },
+      {
+        q: "რომელი ასო აკლია სიტყვას „_რემი“?",
+        options: ["ა", "ო", "ი", "ე"],
+        correct: 2,
+        hint: "ეს ტყის ცხოველია, რომელსაც დიდი რქები აქვს."
+      },
+      {
+        q: "რომელი სიტყვა იწყება „ძ“-ზე?",
+        options: ["სოფელი", "ხიდი", "ოთახი", "ძროხა"],
+        correct: 3,
+        hint: "ეს შინაური ცხოველი რძეს გვაძლევს."
+      },
+      {
+        q: "რომელი ნიშანი არ არის ასო?",
+        options: ["ა", "7", "ო", "ე"],
+        correct: 1,
+        hint: "რომელია ციფრი?"
+      },
+      {
+        q: "რომელი ასო-ბგერით იწყება სიტყვა „თოვლი“?",
+        options: ["თ", "ხ", "ს", "ძ"],
+        correct: 0,
+        hint: "წარმოთქვი ნელა: თ-ო-ვ-ლ-ი."
+      },
+      {
+        q: "რომელი წყვილი შეიცავს მხოლოდ ხმოვნებს?",
+        options: ["თ, ს", "ხ, ძ", "ა, ე", "ს, ო"],
+        correct: 2,
+        hint: "ჩვენი ხმოვნებია: ა, ი, ე, უ, ო."
+      },
+      {
+        q: "რომელი სიტყვა შეიცავს „ხ“-ს?",
+        options: ["დედა", "ხიდი", "ირემი", "თითი"],
+        correct: 1,
+        hint: "მდინარეზე გადასასვლელი გზაა."
+      },
+      {
+        q: "რატომ არის არასწორი: „სიტყვა ‚ოქრო‘ იწყება ‚ს‘-ზე“?",
+        options: [
+          "იწყება „ო“-ზე და არა „ს“-ზე",
+          "იწყება „ა“-ზე",
+          "საერთოდ არ აქვს ასოები",
+          "იწყება „თ“-ზე"
+        ],
+        correct: 0,
+        hint: "მოუსმინე სიტყვა „ოქრო“-ს პირველ ასოს."
+      },
+      {
+        q: "რომელი ასო დავუმატოთ „სახლ“-ს, რომ მივიღოთ „სახლის“?",
+        options: ["თ", "ხ", "ს", "ძ"],
+        correct: 2,
+        hint: "შეადარე ბოლო ასო: სახლ(ი) → სახლი_."
+      }
+    ];
+
+    // Pastel option button themes for Smartboard visual clarity
+    const OPTION_COLORS = [
+      "bg-sky-100 border-sky-300 text-sky-950 hover:bg-sky-200",
+      "bg-purple-100 border-purple-300 text-purple-950 hover:bg-purple-200",
+      "bg-amber-100 border-amber-300 text-amber-950 hover:bg-amber-200",
+      "bg-pink-100 border-pink-300 text-pink-950 hover:bg-pink-200"
+    ];
+
+    const LETTERS = ["ა", "ბ", "გ", "დ"];
+
+    // =========================================================
+    // 2. GAME STATE
+    // =========================================================
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let isMuted = false;
+
+    // =========================================================
+    // 3. WEB AUDIO API (SOUND EFFECTS)
+    // =========================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.16, type = "sine", delay = 0) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.02);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.14, "sine", 0);
+      playTone(659.25, 0.14, "sine", 0.1);
+      playTone(783.99, 0.28, "sine", 0.2);
+    }
+
+    function playWrongSound() {
+      playTone(260, 0.18, "triangle", 0);
+      playTone(210, 0.24, "triangle", 0.14);
+    }
+
+    function playVictorySound() {
+      playTone(523.25, 0.16, "sine", 0);
+      playTone(659.25, 0.16, "sine", 0.12);
+      playTone(783.99, 0.16, "sine", 0.24);
+      playTone(1046.5, 0.45, "sine", 0.36);
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById("mute-btn").textContent = isMuted ? "🔇" : "🔊";
+    }
+
+    // =========================================================
+    // 4. QUIZ LOGIC
+    // =========================================================
+    function startQuiz() {
+      currentIndex = 0;
+      score = 0;
+      answered = false;
+      updateScoreUI();
+
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("victory-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      document.getElementById("quiz-screen").classList.add("flex");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = QUESTIONS[currentIndex];
+      const num = currentIndex + 1;
+
+      // Update progress bar
+      document.getElementById("progress-label").textContent = `კითხვა ${num} / ${QUESTIONS.length}`;
+      document.getElementById("progress-bar").style.width = `${(num / QUESTIONS.length) * 100}%`;
+      document.getElementById("question-badge").textContent = `კითხვა #${num}`;
+      document.getElementById("question-text").textContent = item.q;
+
+      // Reset hint & feedback
+      document.getElementById("hint-box").classList.add("hidden");
+      document.getElementById("hint-text").textContent = item.hint;
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("next-btn").classList.add("hidden");
+      document.getElementById("hint-btn").disabled = false;
+      document.getElementById("hint-btn").classList.remove("opacity-50");
+
+      // Render 4 big Smartboard-friendly option buttons
+      const grid = document.getElementById("options-grid");
+      grid.innerHTML = "";
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.id = `opt-btn-${idx}`;
+        btn.className = `btn-3d rounded-3xl border-2 p-4 sm:p-5 text-left flex items-center gap-3.5 text-xl sm:text-2xl font-black transition-all ${OPTION_COLORS[idx]}`;
+        btn.innerHTML = `
+          <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/80 flex items-center justify-center text-lg sm:text-xl font-black shadow-sm shrink-0">${LETTERS[idx]}</span>
+          <span class="leading-snug">${opt}</span>
+        `;
+        btn.onclick = () => selectAnswer(idx);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIdx) {
+      if (answered) return;
+      answered = true;
+
+      const item = QUESTIONS[currentIndex];
+      const feedbackBox = document.getElementById("feedback-box");
+      const nextBtn = document.getElementById("next-btn");
+      const selectedBtn = document.getElementById(`opt-btn-${selectedIdx}`);
+      const correctBtn = document.getElementById(`opt-btn-${item.correct}`);
+
+      // Disable all buttons
+      item.options.forEach((_, idx) => {
+        document.getElementById(`opt-btn-${idx}`).disabled = true;
+      });
+      document.getElementById("hint-btn").disabled = true;
+      document.getElementById("hint-btn").classList.add("opacity-50");
+
+      if (selectedIdx === item.correct) {
+        score++;
+        updateScoreUI(true);
+        playCorrectSound();
+
+        selectedBtn.className = "btn-3d rounded-3xl border-4 border-emerald-500 bg-emerald-400 text-white p-4 sm:p-5 text-left flex items-center gap-3.5 text-xl sm:text-2xl font-black scale-[1.02]";
+        feedbackBox.className = "rounded-2xl p-4 text-center font-black text-lg sm:text-xl border-2 bg-emerald-50 border-emerald-300 text-emerald-800 pop-in";
+        feedbackBox.textContent = "⭐ ყოჩაღ! სწორი პასუხია!";
+      } else {
+        playWrongSound();
+
+        selectedBtn.className = "btn-3d shake rounded-3xl border-4 border-rose-500 bg-rose-400 text-white p-4 sm:p-5 text-left flex items-center gap-3.5 text-xl sm:text-2xl font-black";
+        correctBtn.className = "btn-3d rounded-3xl border-4 border-emerald-500 bg-emerald-100 text-emerald-950 p-4 sm:p-5 text-left flex items-center gap-3.5 text-xl sm:text-2xl font-black";
+
+        feedbackBox.className = "rounded-2xl p-4 text-center font-black text-lg sm:text-xl border-2 bg-rose-50 border-rose-300 text-rose-800";
+        feedbackBox.textContent = `არაუშავს! სწორი პასუხია: ${item.options[item.correct]}`;
+      }
+
+      feedbackBox.classList.remove("hidden");
+      nextBtn.innerHTML = currentIndex === QUESTIONS.length - 1
+        ? `<span>შედეგის ნახვა</span> 🏆`
+        : `<span>შემდეგი</span> ➡️`;
+      nextBtn.classList.remove("hidden");
+      nextBtn.classList.add("flex");
+    }
+
+    function showHint() {
+      document.getElementById("hint-box").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showVictory();
+      }
+    }
+
+    function updateScoreUI(animate = false) {
+      document.getElementById("score-text").textContent = score;
+      if (animate) {
+        const icon = document.getElementById("star-icon");
+        icon.classList.remove("pulse-star");
+        void icon.offsetWidth;
+        icon.classList.add("pulse-star");
+      }
+    }
+
+    function showVictory() {
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("flex");
+      document.getElementById("victory-screen").classList.remove("hidden");
+      document.getElementById("victory-screen").classList.add("flex");
+
+      document.getElementById("final-score-text").textContent = `${score} / ${QUESTIONS.length} ⭐`;
+
+      const msgEl = document.getElementById("final-message");
+      if (score === 10) {
+        msgEl.textContent = "ბრავო! უშეცდომოდ უპასუხე ყველა კითხვას — ნამდვილი ასოების ჩემპიონი ხარ!";
+      } else if (score >= 7) {
+        msgEl.textContent = "შესანიშნავი შედეგია! შენ ძალიან კარგად იცი შესწავლილი ასო-ბგერები.";
+      } else {
+        msgEl.textContent = "კარგი მცდელობაა! კიდევ ერთხელ ვცადოთ და უფრო მეტ ვარსკვლავს შევაგროვებთ!";
+      }
+
+      playVictorySound();
+      launchConfetti();
+    }
+
+    // =========================================================
+    // 5. CONFETTI EFFECT
+    // =========================================================
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#f59e0b", "#10b981", "#0ea5e9", "#ec4899", "#8b5cf6", "#ef4444"];
+      const particles = Array.from({ length: 140 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.5,
+        w: Math.random() * 11 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 4 + 2.5,
+        vx: (Math.random() - 0.5) * 3,
+        rot: Math.random() * Math.PI
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.08;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 190) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>
